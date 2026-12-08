@@ -98,13 +98,13 @@ img, svg, video { max-width: 100%; }
 .tool-btn svg { width: 22px; height: 22px; }
 .tool-share { margin-left: 12px; margin-top: -10px; position: relative; top: -13px; }
 .tool-feedback { margin-left: -35px; position: relative; top: 25px; }
-.lyrics-text { margin: 10px 0 130px; font-size: 1.175rem; text-align: center; overflow-wrap: anywhere; word-break: break-word; }
+.lyrics-text { margin: 10px 0 140px; font-size: 1.175rem; text-align: center; overflow-wrap: anywhere; word-break: break-word; }
 .lyrics-inner { display: inline-block; text-align: left; max-width: 100%; }
 
 .player-bar { display: none; position: fixed; left: 0; width: 100%; padding-left: 6px; justify-content: space-between; align-items: center; color: #000; background: #fff; box-shadow: 0 -2px 0 rgba(0, 0, 0, 0.5); }
 .player-bar.show { display: flex; }
-.audio-player { bottom: 64px; margin-bottom: -3px; height: 60px; padding: 1rem 0 1.04rem 6px; }
-.track-player { bottom: 0; height: 45px; padding: 2rem 0 1.6rem 6px; }
+.audio-player { bottom: 60px; margin-bottom: 0; height: 60px; padding: 0 0 0 6px; }
+.track-player { bottom: 0; height: 60px; padding: 0 0 0 6px; }
 .audio-controls { display: flex; align-items: center; width: 100%; min-width: 0; }
 .audio-controls p { margin-left: 4px; font-size: 0.85rem; }
 .play-pause-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-right: 10px; padding: 10px; border: none; border-radius: 50%; background-color: var(--primary-color); color: #fff; font-size: 16px; cursor: pointer; user-select: none; -webkit-user-select: none; flex-shrink: 0; }
@@ -117,8 +117,8 @@ img, svg, video { max-width: 100%; }
 
 .media-note { position: fixed; left: 0; width: 100%; max-width: 100vw; display: flex; align-items: center; gap: 12px; padding: 0 20px; box-sizing: border-box; color: #000; background: #fff; box-shadow: 0 -2px 0 rgba(0, 0, 0, 0.5); font-size: 1rem; z-index: 50; }
 .media-note i { color: #555; font-size: 1.1rem; }
-.media-note.audio-slot { bottom: 64px; height: 60px; }
-.media-note.track-slot { bottom: 0; height: 45px; }
+.media-note.audio-slot { bottom: 60px; height: 60px; }
+.media-note.track-slot { bottom: 0; height: 60px; }
 .media-note.both { bottom: 0; height: 60px; }
 
 .loading-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 16px; padding: 40px 20px; }
