@@ -502,12 +502,9 @@
         const submenuLinks = document.querySelectorAll('.submenu-item');
 
         // Search Functionality Elements
-        const searchToggle = document.getElementById('searchToggle');
         const searchBox = document.getElementById('searchBox');
         const searchInput = document.getElementById('songSearchInput');
         const clearSearch = document.getElementById('clearSearch');
-        const searchIcon = document.getElementById('searchIcon');
-        const closeIcon = document.getElementById('closeIcon');
         const noSongsMessage = document.getElementById('noSongsMessage');
 
         let currentQuery = '';
@@ -582,25 +579,6 @@
         });
 
         // --- Search Functionality ---
-        searchToggle.addEventListener('click', () => {
-            const isVisible = !searchBox.classList.contains('hidden');
-            searchBox.classList.toggle('hidden', isVisible);
-            if (!isVisible) {
-                searchInput.focus();
-                updatePlaceholder();
-                filterSongs(currentQuery);
-                searchIcon.classList.add('hidden');
-                closeIcon.classList.remove('hidden');
-            } else {
-                searchInput.innerText = '';
-                currentQuery = '';
-                updatePlaceholder();
-                filterSongs('');
-                searchIcon.classList.remove('hidden');
-                closeIcon.classList.add('hidden');
-            }
-        });
-
         searchInput.addEventListener('input', () => {
             currentQuery = searchInput.innerText.toLowerCase().trim();
             updatePlaceholder();
