@@ -137,9 +137,9 @@ img, svg, video { max-width: 100%; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 @media (min-width: 768px) {
-  .audio-player, .track-player { padding: 0 16px; justify-content: center; box-sizing: border-box; }
-  .audio-controls { max-width: 640px; margin: 0 auto; }
-  .media-note { padding-left: 0; justify-content: center; }
+  .player-bar, .media-note { box-sizing: border-box; padding-inline: max(16px, calc((130% - 1100px) / 2.1)); }
+  .audio-player, .track-player { justify-content: center; } .audio-controls { max-width: 100%; margin: 0 auto; padding-left: 16px; } .seek-slider { min-width: 500px; }
+  .media-note { justify-content: center; }
 }
 
 @media (max-width: 1024px) {
