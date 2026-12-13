@@ -110,6 +110,97 @@
     <link rel="stylesheet" href="/vidhyarthi-geethavali/camps/styles.css?v={{ site.github.build_revision }}">
 
     <script src="/vidhyarthi-geethavali/assets/scripts/boom.js?v={{ site.github.build_revision }}" defer></script>
+
+    <!-- ===== DOWNLOAD FEATURE CSS: START (remove this whole <style> block to delete the feature) ===== -->
+    <style>
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            margin-left: 6px;
+            vertical-align: middle;
+            padding: 0;
+            border: 2px dotted var(--primary-color, #128C7E);
+            border-radius: 30%;
+            color: var(--primary-color, #128C7E);
+            background: none;
+            cursor: pointer;
+        }
+        .download-btn:hover { background: rgba(18, 140, 126, 0.08); }
+
+        .download-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .download-overlay.open { display: block; }
+
+        .download-menu {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            border: 2px solid var(--primary-color, #128C7E);
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            padding: 20px;
+            min-width: 260px;
+            max-width: 90vw;
+        }
+        .download-menu.open { display: block; }
+
+        .download-list { list-style: none; margin: 0; padding: 0; }
+        .download-item { margin-bottom: 20px; }
+        .download-item:first-child { margin-top: 10px; }
+        .download-item:last-child { margin-bottom: 0; }
+
+        .download-option {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #fff;
+            border: 1px solid #075E54;
+            border-radius: 8px;
+            color: #333;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .download-option:hover,
+        .download-option:focus-visible { background: #f5f5f5; outline: none; }
+        .download-option:disabled { opacity: 0.6; cursor: wait; }
+        .download-text { font-size: 1.1rem; }
+
+        .download-status {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%);
+            background: #fff;
+            color: #075E54;
+            border: 1px solid var(--primary-color, #128C7E);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 1001;
+        }
+        .download-status.show { display: block; }
+    </style>
+    <!-- ===== DOWNLOAD FEATURE CSS: END ===== -->
 </head>
 
 <body>
@@ -202,7 +293,7 @@
                 </a>
                 <a href="/vidhyarthi-geethavali/special/christmas/" class="submenu-item" tabindex="0">
                     <span class="icon"><span class="material-symbols-outlined">
-                            Forest
+                            forest
                         </span></span>
                     <span class="mnu-tit">Christmas</span>
                 </a>
@@ -318,7 +409,7 @@
                 style="text-decoration: none; color: var(--text-dark); display: block;">
                 <h3 class="go-to-too" style="margin-top: 5px; padding-bottom: 0px; margin-bottom: rem;">
                     <i class="fa-solid fa-music" style="margin-right: 10px; margin-bottom: 1rem;"></i>
-                    Go to Music Player  <i class="fa-solid fa-arrow-right"></i>
+                    Go to Music Player  <i class="fa-solid fa-arrow-right"></i>
                 </h3>
             </a>
 
@@ -326,7 +417,36 @@
                 <button class="tab-btn active" onclick="showSongs('telugu', event)">Telugu</button>
                 <button class="tab-btn" onclick="showSongs('english', event)">English</button>
                 <button class="tab-btn" onclick="showSongs('hindi', event)">Hindi</button>
+
+                <!-- ===== DOWNLOAD FEATURE BUTTON: START ===== -->
+                <button id="downloadBtn" class="download-btn" aria-label="Download options" aria-expanded="false" aria-controls="downloadMenu">
+                    <span class="material-symbols-outlined">description</span>
+                </button>
+                <!-- ===== DOWNLOAD FEATURE BUTTON: END ===== -->
             </div>
+
+            <!-- ===== DOWNLOAD FEATURE POPUP: START ===== -->
+            <div id="downloadOverlay" class="download-overlay"></div>
+
+            <div id="downloadMenu" class="download-menu" role="dialog" aria-modal="true" aria-label="Download options">
+                <ul class="download-list">
+                    <li class="download-item">
+                        <button type="button" class="download-option" data-key="songSheet">
+                            <span class="material-symbols-outlined">file_download</span>
+                            <span class="download-text">Quick Songs Sheet v1</span>
+                        </button>
+                    </li>
+                    <li class="download-item" style="display: none;">
+                        <button type="button" class="download-option" data-key="ppt">
+                            <span class="material-symbols-outlined">slideshow</span>
+                            <span class="download-text">Quick Songs PPT v1</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div id="downloadStatus" class="download-status" role="status" aria-live="polite"></div>
+            <!-- ===== DOWNLOAD FEATURE POPUP: END ===== -->
 
             <span id="teluguSongs" class="songs-grid">
                 <h3 class="go-to ao"><a href="../../song/?tp=tsongs&sn=4">అందాల ఆశాకిరణం (4)</a></h3>
@@ -386,11 +506,11 @@
         const clearSearch = document.getElementById('clearSearch');
         const searchIcon = document.getElementById('searchIcon');
         const closeIcon = document.getElementById('closeIcon');
-        const noSongsMessage = document.getElementById('noSongsMessage'); // There's only one message needed now
+        const noSongsMessage = document.getElementById('noSongsMessage');
 
         let currentQuery = '';
 
-        // --- Navigation and Drawer Logic (Existing Code) ---
+        // --- Navigation and Drawer Logic ---
         function toggleDrawer() {
             const isOpen = drawer.classList.toggle('open');
             overlay.classList.toggle('show');
@@ -459,24 +579,23 @@
             }
         });
 
-        // --- Search Functionality (New/Modified) ---
-
+        // --- Search Functionality ---
         searchToggle.addEventListener('click', () => {
             const isVisible = !searchBox.classList.contains('hidden');
-            searchBox.classList.toggle('hidden', isVisible); // Toggle visibility
+            searchBox.classList.toggle('hidden', isVisible);
             if (!isVisible) {
-                searchInput.focus(); // Focus input when it appears
-                updatePlaceholder(); // Ensure placeholder is correct on open
-                filterSongs(currentQuery); // Apply existing filter if any
-                searchIcon.classList.add('hidden'); // Hide search icon
-                closeIcon.classList.remove('hidden'); // Show close icon
+                searchInput.focus();
+                updatePlaceholder();
+                filterSongs(currentQuery);
+                searchIcon.classList.add('hidden');
+                closeIcon.classList.remove('hidden');
             } else {
-                searchInput.innerText = ''; // Clear input on close
-                currentQuery = ''; // Reset query
-                updatePlaceholder(); // Update placeholder
-                filterSongs(''); // Show all songs
-                searchIcon.classList.remove('hidden'); // Show search icon
-                closeIcon.classList.add('hidden'); // Hide close icon
+                searchInput.innerText = '';
+                currentQuery = '';
+                updatePlaceholder();
+                filterSongs('');
+                searchIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
             }
         });
 
@@ -511,25 +630,23 @@
             allSongsInActiveContainer.forEach(songElement => {
                 const songName = songElement.querySelector('a').innerText.toLowerCase();
                 const matches = songName.includes(query);
-                songElement.style.display = matches ? 'block' : 'none'; // Use style.display for direct control
+                songElement.style.display = matches ? 'block' : 'none';
                 if (matches) matchCount++;
             });
 
-            // Show/hide "No songs matched" message
-            if (matchCount === 0 && query.length > 0) { // Only show message if there's a query and no matches
+            if (matchCount === 0 && query.length > 0) {
                 noSongsMessage.classList.remove('hidden');
             } else {
                 noSongsMessage.classList.add('hidden');
             }
         }
 
-        // --- Tab Switching Logic (Existing Code, minor adjustment for search) ---
+        // --- Tab Switching Logic ---
         function showSongs(language, event) {
             const telugu = document.getElementById("teluguSongs");
             const english = document.getElementById("englishSongs");
             const hindiSongs = document.getElementById("hindiSongs");
 
-            // Toggle visibility using class
             if (language === 'telugu') {
                 telugu.classList.remove("hidden");
                 english.classList.add("hidden");
@@ -544,21 +661,119 @@
                 hindiSongs.classList.remove("hidden");
             }
 
-            // Update tab button states
             const buttons = document.querySelectorAll('.tab-btn');
             buttons.forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
 
-            // Re-apply search filter when tabs are switched
             filterSongs(currentQuery);
         }
 
-        // Initial setup for placeholder and filter on load
         document.addEventListener('DOMContentLoaded', () => {
-            updatePlaceholder(); // Set initial placeholder state
-            filterSongs(currentQuery); // Apply initial filter (empty query means show all)
+            updatePlaceholder();
+            filterSongs(currentQuery);
         });
     </script>
+
+    <!-- ===== DOWNLOAD FEATURE JS: START (remove this whole <script> block to delete the feature) ===== -->
+    <script>
+        (function () {
+            // ===== Paste your Cloudflare R2 public links here =====
+            const CONFIG = {
+                songSheet: {
+                    url: 'https://pub-43e3b530db1540f4a16cdacc0e749843.r2.dev/assets/song-sheets/christmas/Christmas-Songs-v1.pdf',
+                    filename: 'Christmas-Songs-Sheet.pdf'
+                },
+                ppt: {
+                    url: 'PASTE_R2_PPT_LINK_HERE',
+                    filename: 'Christmas-Songs-Presentation.pptx'
+                }
+            };
+
+            const btn = document.getElementById('downloadBtn');
+            const menu = document.getElementById('downloadMenu');
+            const dlOverlay = document.getElementById('downloadOverlay');
+            const status = document.getElementById('downloadStatus');
+            let statusTimer = null;
+
+            function openMenu() {
+                menu.classList.add('open');
+                dlOverlay.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+
+            function closeMenu() {
+                menu.classList.remove('open');
+                dlOverlay.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+
+            function toggleMenu() {
+                menu.classList.contains('open') ? closeMenu() : openMenu();
+            }
+
+            function showStatus(message) {
+                status.textContent = message;
+                status.classList.add('show');
+                clearTimeout(statusTimer);
+                statusTimer = setTimeout(() => status.classList.remove('show'), 3000);
+            }
+
+            async function downloadFile(item, button) {
+                if (!item || !item.url || item.url.startsWith('PASTE_')) {
+                    showStatus('Download link not set yet.');
+                    return;
+                }
+
+                button.disabled = true;
+                showStatus('Preparing download…');
+
+                try {
+                    const res = await fetch(item.url);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                    const blob = await res.blob();
+                    const objectUrl = URL.createObjectURL(blob);
+
+                    const a = document.createElement('a');
+                    a.href = objectUrl;
+                    a.download = item.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+                    showStatus('Download started.');
+                } catch (err) {
+                    window.open(item.url, '_blank', 'noopener');
+                    showStatus('Opened download link.');
+                } finally {
+                    button.disabled = false;
+                    closeMenu();
+                }
+            }
+
+            btn.addEventListener('click', toggleMenu);
+            btn.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleMenu();
+                }
+            });
+
+            dlOverlay.addEventListener('click', closeMenu);
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') closeMenu();
+            });
+
+            document.querySelectorAll('.download-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    downloadFile(CONFIG[option.dataset.key], option);
+                });
+            });
+        })();
+    </script>
+    <!-- ===== DOWNLOAD FEATURE JS: END ===== -->
+
     <script src="/vidhyarthi-geethavali/assets/scripts/boom.js?v={{ site.github.build_revision }}"></script>
     <script src="/vidhyarthi-geethavali/assets/scripts/install.js?v={{ site.github.build_revision }}"></script>
     <script src="/vidhyarthi-geethavali/assets/scripts/pulse.js?v={{ site.github.build_revision }}"></script>
