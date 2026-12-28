@@ -11,11 +11,11 @@ const piece = 50; const buisc = 'vg-v5';
 const noSongsMessage = document.getElementById('noSongsMessage');
 
 const songIndex = { telugu: {}, english: {}, hindi: [], albums: {} };
-const fetched = { telugu: new Set(), english: new Set(), hindi: new Set(), albums: {} };
-const knownChunks = { telugu: null, english: null, hindi: null };
+const fetched = { telugu: new Set(), english: new Set(), hindi: new Set(), nsongs: new Set(), albums: {} };
+const knownChunks = { telugu: null, english: null, hindi: null, nsongs: null };
 const letterMap = { telugu: {}, english: {} };
 const langInited = { telugu: false, english: false, hindi: false, albums: false };
-const inFlight = { telugu: {}, english: {}, hindi: {} };
+const inFlight = { telugu: {}, english: {}, hindi: {}, nsongs: {} };
 let albumList = [];
 const inFlightAlbums = {};
 
@@ -27,7 +27,7 @@ const LETTER_MAP_OVERRIDES = {
     english: {}
 };
 
-const LANG_FOLDER = { telugu: 'tsongs', english: 'esongs', hindi: 'hsongs' };
+const LANG_FOLDER = { telugu: 'tsongs', english: 'esongs', hindi: 'hsongs', nsongs: 'nsongs' };
 const fullyLoaded = { telugu: false, english: false, hindi: false, albums: false };
 window.fullyLoaded = fullyLoaded;
 
@@ -377,7 +377,7 @@ function ingestTelugu(raw) {
         const letter = teluguLetters.find(l => l === letterOf(song.title));
         if (!letter) return;
         const id = `song${num}`;
-        if (!songIndex.telugu[letter].find(s => s.id === id))
+        if (!songIndex.telugu[letter].find(s => s.id === id && s.tp === 'tsongs'))
             songIndex.telugu[letter].push({ id, name: `${song.title} (${num})`, tp: 'tsongs', lang: 'telugu', lyrics: plainLyrics(song.lyrics) });
     });
     teluguLetters.forEach(l => songIndex.telugu[l].sort((a, b) => numOf(a.id) - numOf(b.id)));
@@ -390,7 +390,7 @@ function ingestEnglish(raw) {
         const letter = song.title.charAt(0).toUpperCase();
         if (!songIndex.english[letter]) return;
         const id = `song${num}`;
-        if (!songIndex.english[letter].find(s => s.id === id))
+        if (!songIndex.english[letter].find(s => s.id === id && s.tp === 'esongs'))
             songIndex.english[letter].push({ id, name: `${song.title} (${num})`, tp: 'esongs', lang: 'english', lyrics: plainLyrics(song.lyrics) });
     });
     englishLetters.forEach(l => songIndex.english[l].sort((a, b) => numOf(a.id) - numOf(b.id)));
@@ -400,10 +400,72 @@ function ingestHindi(raw) {
     Object.entries(raw).forEach(([num, song]) => {
         if (!song.title) return;
         const id = `song${num}`;
-        if (!songIndex.hindi.find(s => s.id === id))
+        if (!songIndex.hindi.find(s => s.id === id && s.tp === 'hsongs'))
             songIndex.hindi.push({ id, name: `${song.title} (${num})`, tp: 'hsongs', lang: 'hindi', lyrics: plainLyrics(song.lyrics) });
     });
     songIndex.hindi.sort((a, b) => numOf(a.id) - numOf(b.id));
+}
+
+let nsongsLoadPromise = null;
+
+function scriptOf(title) {
+    const c = (title || '').replace(/^[\s\uFEFF\u200B"'“‘(\[]+/, '').charAt(0);
+    if (/[\u0C00-\u0C7F]/.test(c)) return 'telugu';
+    if (/[\u0900-\u097F]/.test(c)) return 'hindi';
+    return 'english';
+}
+
+function pushUnique(list, entry) {
+    if (!list.find(s => s.id === entry.id && s.tp === entry.tp)) list.push(entry);
+}
+
+// Sends each New Song to the Telugu, English or Hindi list based on its title script.
+function ingestNew(raw) {
+    teluguLetters.forEach(l => { if (!songIndex.telugu[l]) songIndex.telugu[l] = []; });
+    englishLetters.forEach(l => { if (!songIndex.english[l]) songIndex.english[l] = []; });
+
+    Object.entries(raw).forEach(([num, song]) => {
+        if (!song || !song.title) return;
+        const id = `song${num}`;
+        const name = `${song.title} (${num})`;
+        const lyrics = plainLyrics(song.lyrics);
+        const kind = scriptOf(song.title);
+
+        if (kind === 'telugu') {
+            const letter = teluguLetters.find(l => l === letterOf(song.title));
+            if (letter) pushUnique(songIndex.telugu[letter], { id, name, tp: 'nsongs', lang: 'telugu', lyrics });
+        } else if (kind === 'hindi') {
+            pushUnique(songIndex.hindi, { id, name, tp: 'nsongs', lang: 'hindi', lyrics });
+        } else {
+            const letter = song.title.trim().charAt(0).toUpperCase();
+            if (englishLetters.includes(letter)) {
+                pushUnique(songIndex.english[letter], { id, name, tp: 'nsongs', lang: 'english', lyrics });
+            }
+        }
+    });
+
+    teluguLetters.forEach(l => songIndex.telugu[l].sort((a, b) => numOf(a.id) - numOf(b.id)));
+    englishLetters.forEach(l => songIndex.english[l].sort((a, b) => numOf(a.id) - numOf(b.id)));
+    songIndex.hindi.sort((a, b) => numOf(a.id) - numOf(b.id));
+}
+
+// Loads every New Songs file once. Safe to call many times.
+function ensureNsongsLoaded() {
+    if (!nsongsLoadPromise) {
+        nsongsLoadPromise = (async () => {
+            const chunks = await discoverChunks('nsongs');
+            for (const c of chunks) {
+                if (fetched.nsongs.has(c)) continue;
+                const raw = await fetchChunk('nsongs', c);
+                ingestNew(raw);
+                fetched.nsongs.add(c);
+            }
+        })().catch(err => {
+            nsongsLoadPromise = null; // allow a retry
+            throw err;
+        });
+    }
+    return nsongsLoadPromise;
 }
 
 async function ensureLetterHasSongs(lang, letter) {
@@ -420,10 +482,11 @@ async function ensureLetterHasSongs(lang, letter) {
         });
     }
 
-    if ((idx[letter] || []).length > 0) return;
+    const ownTp = lang === 'telugu' ? 'tsongs' : 'esongs';
+    if ((idx[letter] || []).some(s => s.tp === ownTp)) return;
 
     for (const c of knownChunks[lang] || []) {
-        if ((idx[letter] || []).length > 0) break;
+        if ((idx[letter] || []).some(s => s.tp === ownTp)) break;
         if (fetched[lang].has(c)) continue;
 
         const raw = await fetchChunk(lang, c);
@@ -438,6 +501,7 @@ async function initTelugu() {
     renderLetterBoxes(teluguLetters, 'telugu');
     showSongListLoader(teluguLetters[0]);
 
+    await ensureNsongsLoaded();
     const chunks = await discoverChunks('telugu');
     if (chunks.length) {
         const raw = await fetchChunk('telugu', chunks[0]);
@@ -456,6 +520,7 @@ async function initEnglish() {
     renderLetterBoxes(englishLetters, 'english');
     showSongListLoader(englishLetters[0]);
 
+    await ensureNsongsLoaded();
     const chunks = await discoverChunks('english');
     if (chunks.length) {
         const raw = await fetchChunk('english', chunks[0]);
@@ -474,6 +539,7 @@ async function initHindi() {
     titleEl.textContent = '"Hindi"';
     showSongListLoader();
 
+    await ensureNsongsLoaded();
     const chunks = await discoverChunks('hindi');
     for (const ceiling of chunks) {
         if (fetched.hindi.has(ceiling)) continue;
@@ -503,7 +569,9 @@ function renderLetterBoxes(letters, lang) {
             const idx = lang === 'telugu' ? songIndex.telugu : songIndex.english;
             const ceilings = getCeilings(lang, letter);
     
-            const needsLoad = !(idx[letter] || []).length
+            const ownTp = lang === 'telugu' ? 'tsongs' : 'esongs';
+            const hasOwn = (idx[letter] || []).some(s => s.tp === ownTp);
+            const needsLoad = !hasOwn
                 || ceilings.some(c => !fetched[lang].has(c));
         
             if (needsLoad) {
@@ -779,6 +847,7 @@ searchToggle.addEventListener('click', async () => {
         renderSearchSongs();
         filterSongs('');
         (async () => {
+            await ensureNsongsLoaded();
             for (const lang of ['telugu', 'english', 'hindi', 'albums']) {
                 await ensureAllChunksLoaded(lang);
             }
