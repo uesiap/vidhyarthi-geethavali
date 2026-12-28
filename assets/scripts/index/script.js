@@ -620,7 +620,11 @@ function renderSongItems(songs, lang, tpOverride) {
     const defaultTp = tpOverride || (lang === 'telugu' ? 'tsongs' : lang === 'english' ? 'esongs' : 'hsongs');
     const labels = { telugu: 'తెలుగు', english: 'English', hindi: 'Hindi', albums: 'New' };
 
-    songs.forEach(song => {
+    const ordered = lang === '__search__'
+        ? songs
+        : [...songs].sort((a, b) =>
+            ((a.tp === 'nsongs') - (b.tp === 'nsongs')) || (numOf(a.id) - numOf(b.id)));
+    ordered.forEach(song => {
         const sn = song.id.replace('song', '');
         const tp = song.tp || defaultTp;
         const songLang = song.lang || lang;
