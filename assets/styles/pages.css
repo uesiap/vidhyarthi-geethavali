@@ -725,6 +725,7 @@ body {
 .my_name {
     background-color: white;
     border: none;
+    cursor: pointer;
     font-weight: 500;
     font-size: 1rem;
     color: #197afe;
