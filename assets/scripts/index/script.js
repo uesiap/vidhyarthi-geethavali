@@ -213,24 +213,19 @@ async function discoverChunks(lang) {
         }
     } catch (e) {}
 
-    const url = n => `${trebo}/${folder}/${n}/list.json?v=${Date.now()}`;
-    const ceil = (start, count) => Array.from({ length: count }, (_, i) => (start + i + 1) * piece);
-    const probe = async n => {
-        try { const r = await fetch(url(n), { method: 'HEAD' }); return r.ok ? n : null; }
-        catch (e) { return null; }
-    };
-
-    let found = (await Promise.all(ceil(0, MAX_PROBE).map(probe))).filter(Boolean);
-    if (found.length === MAX_PROBE) {
-        let next = MAX_PROBE;
-        while (true) {
-            const hits = (await Promise.all(ceil(next, BATCH).map(probe))).filter(Boolean);
-            found = found.concat(hits);
-            if (hits.length < BATCH) break;
-            next += BATCH;
-        }
+    // Checks files one at a time (50, 100, 150, ...) and stops at the first missing file.
+    // The MAX_CHUNKS cap is only a safety limit in case a file check never fails.
+    const MAX_CHUNKS = 200;
+    const found = [];
+    for (let n = piece; n <= piece * MAX_CHUNKS; n += piece) {
+        let ok = false;
+        try {
+            const r = await fetch(`${trebo}/${folder}/${n}/list.json?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
+            ok = r.ok;
+        } catch (e) { ok = false; }
+        if (!ok) break;
+        found.push(n);
     }
-    found.sort((a, b) => a - b);
     knownChunks[lang] = found;
     try { sessionStorage.setItem(ckChunks(lang), JSON.stringify({ chunks: found, letterMap: {} })); } catch (e) {}
     return found;
