@@ -4,7 +4,7 @@
     { "id": "n1", "name": "నీతో Album",   "folder": "nsongs", "chunks": [50], "tag": "నీతో Album" },
     { "id": "n2", "name": "New Release",  "folder": "nsongs", "chunks": [50], "tag": "New Release" },
     { "id": "n3", "name": "Spicon Songs", "folder": "nsongs", "chunks": [50], "tag": "Spicon-2022" },
-    { "id": "n4", "name": "Out of VG",    "folder": "nsongs", "chunks": [50], "tag": "Out of VG" },
+    { "id": "n4", "name": "Out of VG",    "folder": "nsongs", "chunks": [50], "tag": "Out of VG Song Book" },
     { "id": "n5", "name": "Special Songs","folder": "nsongs", "chunks": [50], "tag": "Special song" }
   ]
 }

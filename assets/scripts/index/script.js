@@ -215,7 +215,7 @@ async function discoverChunks(lang) {
 
     // Checks files one at a time (50, 100, 150, ...) and stops at the first missing file.
     // The MAX_CHUNKS cap is only a safety limit in case a file check never fails.
-    const MAX_CHUNKS = 200;
+    const MAX_CHUNKS = 100;
     const found = [];
     for (let n = piece; n <= piece * MAX_CHUNKS; n += piece) {
         let ok = false;
