@@ -98,7 +98,7 @@ img, svg, video { max-width: 100%; }
 .tool-btn svg { width: 22px; height: 22px; }
 .tool-share { margin-left: 0px; margin-top: -10px; position: relative; top: -13px; }
 .tool-feedback { margin-left: -44px; position: relative; top: 33px; }
-.lyrics-text { margin: 10px 0 140px; font-size: 1.175rem; text-align: center; overflow-wrap: anywhere; word-break: break-word; }
+.lyrics-text { margin: 25px 0 140px; font-size: 1.175rem; text-align: center; overflow-wrap: anywhere; word-break: break-word; }
 .lyrics-inner { display: inline-block; text-align: left; max-width: 100%; }
 
 .player-bar { display: none; position: fixed; left: 0; width: 100%; padding-left: 6px; justify-content: space-between; align-items: center; color: #000; background: #fff; box-shadow: 0 -2px 0 rgba(0, 0, 0, 0.5); }
