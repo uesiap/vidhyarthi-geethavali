@@ -185,3 +185,10 @@ body { margin: 0; padding-top: 70px; }
 @media (max-width: 480px) {
   .remark-badge { margin: -18px 0 12px 0; font-size: 0.8rem; }
 }
+.tool-install { margin-left: 8px; position: relative; top: 25px; color: var(--primary-color); }
+.tool-install .material-symbols-outlined { font-size: 22px; }
+.tool-install + .tool-feedback { margin-left: 8px; }
+@media (max-width: 480px) {
+  .tool-install { margin-left: 4px; }
+  .tool-install + .tool-feedback { margin-left: 4px; }
+}
