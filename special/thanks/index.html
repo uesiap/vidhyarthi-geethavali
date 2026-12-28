@@ -324,6 +324,7 @@
 
             <div style="text-align: center; margin-bottom: 1rem;">
                 <button class="tab-btn active" onclick="showSongs('telugu', event)">Telugu</button>
+                <button class="tab-btn" onclick="showSongs('english', event)">English</button>
             </div>
 
             <span id="teluguSongs" class="songs-grid">
@@ -339,13 +340,16 @@
                 <h3 class="go-to ao"><a href="../../song/?tp=nsongs&sn=21">గతకాలమంతా నీ నీడలోన (new) (21)</a></h3>
             </span>
 
+            <span id="englishSongs" class="songs-grid hidden">
+                <h3 class="go-to ao"><a href="../../song/?tp=esongs&sn=222">Thank you Jesus (222)</a></h3>
+            </span>
+
             <div id="noSongsMessage" class="no-songs-message hidden">No songs matched your search.</div>
         </div>
     </main>
     <p style="font-size: 1px; opacity: 0.01;">Last updated: <time datetime="2026-11-26T14:24">November 26, 2026 – 14:24</time></p>
-    <footer>©<span id="current-yr" style="font-weight: 300"></span> Designed &amp; Maintained by <button class="my_name"
-            onclick="window.location.href='https://melamrahul.github.io/'">M.Rahul</button>
-    </footer>
+    <footer>©<span id="current-yr" style="font-weight: 300"></span> Designed &amp; Maintained by <a class="my_name" href="https://melamrahul.github.io/" target="_blank" rel="noopener noreferrer">M.Rahul</a>
+</footer>
 
     <script>
         document.getElementById("current-yr").textContent = new Date().getFullYear();

@@ -713,8 +713,16 @@ function renderSearchSongs() {
         songIndex.hindi,
         Object.values(songIndex.albums).flat()
     );
-    if (!all.length) { showSongListLoader(); return; }
-    renderSongItems(all, '__search__');
+    // One entry per folder + song number, so a song indexed twice shows once
+    const seen = new Set();
+    const unique = all.filter(s => {
+        const key = `${s.tp}|${s.id}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+    if (!unique.length) { showSongListLoader(); return; }
+    renderSongItems(unique, '__search__');
 }
 
 function filterSongs(query) {
