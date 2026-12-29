@@ -186,15 +186,18 @@ body { margin: 0; padding-top: 70px; }
   .remark-badge { margin: -16px 0 20px 0; font-size: 0.8rem; }
 }
 .lyrics-top { position: relative; }
-.tool-install {
+.tool-install,
+.tool-download {
   position: absolute;
-  right: 44px;
-  top: 60%;
-  transform: translateY(calc(-50% + 25px));
+  top: 70px;
+  transform: translateY(-50%);
   margin: 0;
   color: var(--primary-color);
 }
-.tool-install .material-symbols-outlined { font-size: 22px; }
+.tool-install { right: 88px; }
+.tool-download { right: 44px; }
+.tool-install .material-symbols-outlined,
+.tool-download .material-symbols-outlined { font-size: 22px; }
 .tool-install .icon-mobile { display: none; }
 @media (max-width: 768px) {
   .tool-install .icon-desktop { display: none; }
