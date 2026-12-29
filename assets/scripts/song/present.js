@@ -53,7 +53,8 @@
 
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    let overlay = null, slides = [], pos = 0, baseSize = 40;
+    let overlay = null, slides = [], pos = 0, baseSize = 40, sizeAdj = 0;
+    const STEP = 2;   // px per tap on + or -
 
     function build() {
         if (overlay) return overlay;
@@ -85,7 +86,8 @@
           #presentClose{top:16px;right:16px}
           #presentCount{position:absolute;left:16px;bottom:16px;font-size:14px;opacity:40%;
             -webkit-user-select:none;user-select:none}
-          #presentNav{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;
+          #presentSize{position:absolute;right:16px;bottom:64px;display:flex;gap:8px}
+          #presentSize .presentBtn{position:static;min-width:40px;height:36px;font-size:18px}
             max-width:calc(100vw - 32px)}
           #presentNums{display:flex;gap:6px;overflow-x:auto;max-width:50vw;scrollbar-width:none}
           #presentNums::-webkit-scrollbar{display:none}
@@ -102,6 +104,10 @@
           </button>
           <div id="presentText"></div>
           <div id="presentCount"></div>
+          <div id="presentSize">
+            <button id="presentBigger" class="presentBtn" aria-label="Increase font size">+</button>
+            <button id="presentSmaller" class="presentBtn" aria-label="Decrease font size">−</button>
+          </div>
           <div id="presentNav">
             <div id="presentNums"></div>
             <button id="presentPrev" class="presentBtn" aria-label="Previous">
@@ -115,7 +121,8 @@
 
         document.getElementById('presentClose').onclick = close;
         document.getElementById('presentPrev').onclick = () => go(-1);
-        document.getElementById('presentNext').onclick = () => go(1);
+        document.getElementById('presentBigger').onclick = () => resize(STEP);
+        document.getElementById('presentSmaller').onclick = () => resize(-STEP);
 
         document.addEventListener('selectstart', e => {
             if (overlay && overlay.classList.contains('open')) e.preventDefault();
@@ -192,7 +199,7 @@
     function show() {
         const text = document.getElementById('presentText');
         text.innerHTML = slides[pos].map(l => `<div>${esc(l)}</div>`).join('');
-        text.style.fontSize = baseSize + 'px';
+        text.style.fontSize = (baseSize + sizeAdj) + 'px';
         text.style.lineHeight = String(LINE_HEIGHT);
         markCurrent();
     }
@@ -201,6 +208,11 @@
     }
     function jump(n) {
         pos = Math.min(slides.length - 1, Math.max(0, n));
+        show();
+    }
+    function resize(delta) {
+        const next = Math.max(-baseSize + 14, Math.min(40, sizeAdj + delta));
+        sizeAdj = next;
         show();
     }
     function close() {
