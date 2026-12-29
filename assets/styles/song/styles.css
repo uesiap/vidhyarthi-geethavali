@@ -203,3 +203,6 @@ body { margin: 0; padding-top: 70px; }
   .tool-install .icon-desktop { display: none; }
   .tool-install .icon-mobile { display: inline-block; }
 }
+
+.tool-present { position: absolute; top: 70px; transform: translateY(-50%); right: 0; margin: 0; color: var(--primary-color); }
+.tool-present .material-symbols-outlined { font-size: 22px; }
