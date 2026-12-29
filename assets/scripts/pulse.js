@@ -14,6 +14,9 @@ var _paq=window._paq=window._paq||[];_paq.push(['trackPageView']);_paq.push(['en
         // Ignore typing areas so typed text is never recorded
         if (e.target.closest('input, textarea, [contenteditable="true"], select')) return;
 
+        // Ignore the audio/track player controls (play, pause, seek)
+        if (e.target.closest('#audioPlayerBar, #trackPlayerBar, #player, .play-pause-btn, .seek-slider')) return;
+
         var el = e.target.closest(
             '[data-track], a, button, [onclick], [role="button"], li, .box, .tab-btn, .song-name, .song-link, .tool-btn'
         );
