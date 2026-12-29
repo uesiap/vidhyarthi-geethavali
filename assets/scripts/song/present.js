@@ -64,7 +64,7 @@
           #presentClose{top:16px;right:16px}
           #presentCount{position:absolute;left:16px;bottom:16px;font-size:14px;opacity:.85;
             -webkit-user-select:none;user-select:none}
-          #presentNav{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:8px;
+          #presentNav{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;
             max-width:calc(100vw - 32px)}
           #presentNums{display:flex;gap:6px;overflow-x:auto;max-width:50vw;scrollbar-width:none}
           #presentNums::-webkit-scrollbar{display:none}
@@ -82,10 +82,10 @@
           <div id="presentText"></div>
           <div id="presentCount"></div>
           <div id="presentNav">
+            <div id="presentNums"></div>
             <button id="presentPrev" class="presentBtn" aria-label="Previous">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
-            <div id="presentNums"></div>
             <button id="presentNext" class="presentBtn" aria-label="Next">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
             </button>
