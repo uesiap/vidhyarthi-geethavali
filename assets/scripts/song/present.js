@@ -1,5 +1,5 @@
 (function () {
-    const MAX_LINES = 4;   // lines per slide, as in your reference images
+    const MAX_LINES = 4;   // lines per slide
 
     // Turns the stored lyrics (HTML with <br>) into verses, each an array of lines
     function toVerses(html) {
@@ -46,14 +46,13 @@
             background:linear-gradient(135deg,#001a2e 0%,#05495a 45%,#0a8a8a 100%);color:#fff;
             font-family:'Noto Sans Telugu','Google Sans',sans-serif}
           #presentOverlay.open{display:block}
-          #presentText{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
-            padding:0 10vw;text-align:left;font-weight:700;line-height:1.55;
-            text-shadow:0 1px 4px rgba(0,0,0,.25);word-break:keep-all}
+          #presentText{position:absolute;left:10vw;top:50%;transform:translateY(-50%);
+            width:max-content;max-width:80vw;text-align:left;font-weight:700;line-height:1.55;
+            text-shadow:0 1px 4px rgba(0,0,0,.25);white-space:normal}
           #presentText div{margin:0}
           .presentBtn{position:absolute;width:40px;height:40px;display:flex;align-items:center;
             justify-content:center;background:transparent;color:#fff;
-            border:1px solid rgba(255,255,255,.45);border-radius:8px;cursor:pointer;
-            padding:0;font-size:18px;line-height:1}
+            border:1px solid rgba(255,255,255,.45);border-radius:8px;cursor:pointer;padding:0}
           .presentBtn:hover{background:rgba(255,255,255,.1)}
           #presentClose{top:16px;right:16px}
           #presentNav{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
@@ -102,15 +101,15 @@
         return overlay;
     }
 
-    // Shrinks the font until the lines fit the screen (no overflow)
+    // Grows the font to fill the screen, then steps down until the text fits
     function fit() {
         const text = document.getElementById('presentText');
         const maxW = window.innerWidth * 0.8;
-        const maxH = window.innerHeight * 0.7;
-        let size = Math.min(window.innerHeight * 0.075, 60);
+        const maxH = window.innerHeight * 0.8;
+        let size = Math.round(window.innerHeight * 0.09);   // start large, about 9% of screen height
         text.style.fontSize = size + 'px';
         let guard = 0;
-        while ((text.scrollWidth > maxW || text.offsetHeight > maxH) && size > 12 && guard++ < 80) {
+        while ((text.offsetWidth > maxW || text.offsetHeight > maxH) && size > 14 && guard++ < 120) {
             size -= 1;
             text.style.fontSize = size + 'px';
         }
