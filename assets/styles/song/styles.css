@@ -185,24 +185,19 @@ body { margin: 0; padding-top: 70px; }
 @media (max-width: 480px) {
   .remark-badge { margin: -16px 0 20px 0; font-size: 0.8rem; }
 }
-.lyrics-top { position: relative; }
-.tool-install,
-.tool-download,
-.tool-present {
-  position: absolute;
-  top: 70px;
-  transform: translateY(-50%);
-  margin: 0;
-  color: var(--primary-color);
-}
-.tool-present { right: 132px; }
-.tool-install { right: 88px; }
-.tool-download { right: 44px; }
-.tool-install .material-symbols-outlined,
-.tool-download .material-symbols-outlined,
-.tool-present .material-symbols-outlined { font-size: 22px; }
+.lyrics-top { display: flex; align-items: flex-start; flex-wrap: nowrap; gap: 8px; }
+.lyrics-head { flex: 1 1 auto; min-width: 0; }
+.lyrics-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; flex-shrink: 0; margin-top: -10px; }
+.lyrics-actions .tool-btn { position: static !important; top: auto !important; right: auto !important; left: auto !important; margin: 0 !important; transform: none !important; width: 36px; height: 36px; }
+.lyrics-actions .material-symbols-outlined { font-size: 22px; }
 .tool-install .icon-mobile { display: none; }
 @media (max-width: 768px) {
   .tool-install .icon-desktop { display: none; }
   .tool-install .icon-mobile { display: inline-block; }
+}
+@media (max-width: 480px) {
+  .lyrics-top { gap: 6px; }
+  .lyrics-actions { gap: 4px; }
+  .lyrics-actions .tool-btn { width: 32px; height: 32px; }
+  .lyrics-actions .material-symbols-outlined { font-size: 20px; }
 }
