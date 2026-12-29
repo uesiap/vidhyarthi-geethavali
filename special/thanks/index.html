@@ -507,22 +507,22 @@
         function showSongs(language, event) {
             const telugu = document.getElementById("teluguSongs");
             const english = document.getElementById("englishSongs");
-            const hindiSongs = document.getElementById("hindiSongs");
+            //const hindiSongs = document.getElementById("hindiSongs");
 
             // Toggle visibility using class
             if (language === 'telugu') {
                 telugu.classList.remove("hidden");
                 english.classList.add("hidden");
-                hindiSongs.classList.add("hidden");
-            } else if (language === 'english') {
+                //hindiSongs.classList.add("hidden");
+            } else /*(language === 'english') */ {
                 telugu.classList.add("hidden");
                 english.classList.remove("hidden");
-                hindiSongs.classList.add("hidden");
-            } else if (language === 'new') {
+                //hindiSongs.classList.add("hidden");
+            } /* else if (language === 'new') {
                 telugu.classList.add("hidden");
                 english.classList.add("hidden");
                 hindiSongs.classList.remove("hidden");
-            }
+            } */
 
             // Update tab button states
             const buttons = document.querySelectorAll('.tab-btn');
