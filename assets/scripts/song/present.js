@@ -57,12 +57,12 @@
             align-items:center;justify-content:center;background:transparent;color:#fff;
             border:1px solid rgba(255,255,255,.45);border-radius:8px;cursor:pointer;
             -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
-            -webkit-touch-callout:none;outline:none;font-size:14px;font-family:inherit}
+            -webkit-touch-callout:none;outline:none;font-size:14px;font-family:inherit; opacity: 40%;}
           .presentBtn:hover{background:rgba(255,255,255,.1)}
           .presentBtn:focus{outline:none}
           .presentBtn.current{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.8)}
           #presentClose{top:16px;right:16px}
-          #presentCount{position:absolute;left:16px;bottom:16px;font-size:14px;opacity:.85;
+          #presentCount{position:absolute;left:16px;bottom:16px;font-size:14px;opacity:40%;
             -webkit-user-select:none;user-select:none}
           #presentNav{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;
             max-width:calc(100vw - 32px)}
