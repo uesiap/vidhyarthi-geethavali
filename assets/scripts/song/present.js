@@ -20,6 +20,8 @@
         return [first, second].filter(Boolean);
     }
 
+    const isRepeatTag = line => /^\(\s*[^\d\s()][^()]*\)$/.test(line);
+
     function toVerses(html) {
         const text = String(html || '')
             .replace(/\r\n|\r/g, '\n')
@@ -31,7 +33,7 @@
             if (!line) {
                 if (current.length) verses.push(current);
                 current = [];
-            } else {
+            } else if (!isRepeatTag(line)) {
                 current.push(...splitLine(line));
             }
         });

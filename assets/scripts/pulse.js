@@ -29,8 +29,8 @@ var _paq=window._paq=window._paq||[];_paq.push(['trackPageView']);_paq.push(['en
             name = parts[2] || labelOf(el);
         } else {
             category = 'Click';
-            action = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '');
-            name = location.pathname + ' | ' + (labelOf(el) || el.className || '-');
+            action = labelOf(el) || el.id || el.className || '-';
+            name = el.id || '-';
         }
 
         // Skip a repeat of the same click within half a second (double taps, bubbling)
