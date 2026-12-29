@@ -1,7 +1,9 @@
 (function () {
-    const MAX_LINES = 4;       // lines per slide
-    const LINE_HEIGHT = 1.6;   // same spacing on every slide
+    const MAX_LINES = 4;       // lines per slide (short pieces count as half a line)
     const MAX_CHARS = 28;      // a line longer than this is broken at a dash, or a space if there is no dash
+    const SHORT_CHARS = 14;    // a line this short or shorter counts as half a line when packing slides
+    const CAPACITY = MAX_LINES + 0.5;
+    const LINE_HEIGHT = 1.6;   // same spacing on every slide
     const STEP = 2;            // px per tap on + or -
 
     // A line longer than MAX_CHARS is split into two lines: at a dash if there is one,
@@ -32,9 +34,12 @@
         return [...splitLine(first), ...splitLine(second)].filter(Boolean);
     }
 
-    // A line wrapped in ( ) with text inside, such as (గతకాలమంత), is a repeat tag and is skipped.
-    // Numbers like (2) are kept because they belong to the line above.
-    const isRepeatTag = line => /^\(\s*[^\d\s()][^()]*\)$/.test(line);
+    // Removes repeat tags such as (గతకాలమంత) wherever they appear in a line.
+    // Brackets with only numbers, such as (2), are kept.
+    const cleanLine = line => line
+        .replace(/\(\s*[^\d\s()][^()]*\)/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
 
     function toVerses(html) {
         const text = String(html || '')
@@ -43,24 +48,41 @@
         const verses = [];
         let current = [];
         text.split('\n').forEach(raw => {
-            const line = raw.replace(/<[^>]+>/g, '').trim();
-            if (!line) {
+            const rawLine = raw.replace(/<[^>]+>/g, '').trim();
+            if (!rawLine) {              // a truly blank line ends the verse
                 if (current.length) verses.push(current);
                 current = [];
-            } else if (!isRepeatTag(line)) {
-                current.push(...splitLine(line));
+                return;
             }
+            const line = cleanLine(rawLine);
+            if (line) current.push(...splitLine(line));   // a line that was only a tag is skipped
         });
         if (current.length) verses.push(current);
         return verses;
     }
 
+    // Packs a verse into slides. Short pieces count as half a line, so they stay on the same slide.
+    function packVerse(lines) {
+        const out = [];
+        let cur = [], weight = 0;
+        lines.forEach(l => {
+            const w = l.length <= SHORT_CHARS ? 0.5 : 1;
+            if (cur.length && weight + w > CAPACITY) {
+                out.push(cur);
+                cur = [];
+                weight = 0;
+            }
+            cur.push(l);
+            weight += w;
+        });
+        if (cur.length) out.push(cur);
+        return out;
+    }
+
     function toSlides(html) {
         const slides = [];
         toVerses(html).forEach(verse => {
-            for (let i = 0; i < verse.length; i += MAX_LINES) {
-                slides.push(verse.slice(i, i + MAX_LINES));
-            }
+            packVerse(verse).forEach(s => slides.push(s));
         });
         return slides;
     }
