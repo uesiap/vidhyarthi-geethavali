@@ -52,7 +52,7 @@
             font-weight:500;line-height:1.45;
             text-shadow:0 1px 4px rgba(0,0,0,.25);white-space:normal;
             -webkit-user-select:none;user-select:none}
-          #presentText div{margin:0;white-space:nowrap}
+          #presentText div{margin:0;white-space:nowrap;width:max-content}
           .presentBtn{position:absolute;min-width:40px;height:40px;padding:0 10px;display:flex;
             align-items:center;justify-content:center;background:transparent;color:#fff;
             border:1px solid rgba(255,255,255,.45);border-radius:8px;cursor:pointer;
