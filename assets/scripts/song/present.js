@@ -1,6 +1,23 @@
 (function () {
-    const MAX_LINES = 4;   // lines per slide
+    const MAX_LINES = 4;       // lines per slide
     const LINE_HEIGHT = 1.6;   // same spacing on every slide
+    const SPLIT_OVER = 16;     // lines longer than this (in characters) are cut at a dash
+
+    // Cuts a long line after each dash (-, –, —) so every line is short and the text can be bigger
+    function splitLine(line) {
+        if (line.length <= SPLIT_OVER) return [line];
+        const out = [];
+        const re = /[-–—]\s+/g;
+        let start = 0, m;
+        while ((m = re.exec(line))) {
+            const piece = line.slice(start, m.index + 1).trim();
+            if (piece) out.push(piece);
+            start = re.lastIndex;
+        }
+        const tail = line.slice(start).trim();
+        if (tail) out.push(tail);
+        return out.length > 1 ? out : [line];
+    }
 
     function toVerses(html) {
         const text = String(html || '')
@@ -14,7 +31,7 @@
                 if (current.length) verses.push(current);
                 current = [];
             } else {
-                current.push(line);
+                current.push(...splitLine(line));
             }
         });
         if (current.length) verses.push(current);
@@ -41,7 +58,7 @@
         const style = document.createElement('style');
         style.id = 'present-css';
         style.textContent = `
-          @import url('https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500&family=Anek+Telugu:wght@500&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Anek+Latin:wght@700&family=Anek+Telugu:wght@700&display=swap');
           #presentOverlay{position:fixed;inset:0;z-index:2000;display:none;
             -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
             -webkit-tap-highlight-color:transparent;touch-action:manipulation;
@@ -49,8 +66,8 @@
             font-family:'Anek Latin','Anek Telugu','Noto Sans Telugu',sans-serif}
           #presentOverlay.open{display:block}
           #presentText{position:absolute;left:10vw;top:46%;transform:translateY(-50%);
-            width:80vw;text-align:left;font-family:'Anek Latin','Anek Telugu','Noto Sans Telugu',sans-serif;
-            font-weight:500;line-height:${LINE_HEIGHT};
+            width:85vw;text-align:left;font-family:'Anek Latin','Anek Telugu','Noto Sans Telugu',sans-serif;
+            font-weight:700;line-height:${LINE_HEIGHT};
             text-shadow:0 1px 4px rgba(0,0,0,.25);white-space:normal;
             -webkit-user-select:none;user-select:none}
           #presentText div{margin:0;white-space:nowrap;width:max-content}
@@ -124,11 +141,12 @@
         return overlay;
     }
 
-    // Measures one slide at 100px and returns the text width and block height at that size
+    // Measures a slide's lines at 100px and returns the widest line and the block height
     function measure(lines) {
         const text = document.getElementById('presentText');
         text.innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join('');
         text.style.fontSize = '100px';
+        text.style.lineHeight = String(LINE_HEIGHT);
         const w = Math.max(0, ...Array.from(text.children, d => d.scrollWidth));
         const h = text.offsetHeight;
         return { w, h };
@@ -136,8 +154,8 @@
 
     // Finds ONE font size that fits every slide, so all slides look the same
     function computeSize() {
-        const maxW = window.innerWidth * 0.72;
-        const maxH = window.innerHeight * 0.7;
+        const maxW = window.innerWidth * 0.80;
+        const maxH = window.innerHeight * 0.72;
         let best = Infinity;
         slides.forEach(lines => {
             const { w, h } = measure(lines);
@@ -197,7 +215,6 @@
         buildNumbers();
         overlay.classList.add('open');
         document.body.style.overflow = 'hidden';
-        // Wait for the fonts so the measurements are accurate
         const ready = document.fonts ? document.fonts.ready : Promise.resolve();
         ready.then(() => {
             computeSize();
