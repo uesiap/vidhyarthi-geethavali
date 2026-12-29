@@ -1,5 +1,5 @@
 (function () {
-    const MAX_LINES = 8;   // max lines per slide. Font shrinks automatically to fit.
+    const MAX_LINES = 4;   // lines per slide, as in your reference images
 
     // Turns the stored lyrics (HTML with <br>) into verses, each an array of lines
     function toVerses(html) {
@@ -21,7 +21,7 @@
         return verses;
     }
 
-    // Splits long verses so no slide has more than MAX_LINES lines
+    // Splits each verse into slides of at most MAX_LINES lines
     function toSlides(html) {
         const slides = [];
         toVerses(html).forEach(verse => {
@@ -38,44 +38,44 @@
 
     function build() {
         if (overlay) return overlay;
+
         const style = document.createElement('style');
         style.id = 'present-css';
         style.textContent = `
-          #presentOverlay{position:fixed;inset:0;z-index:2000;display:none;flex-direction:column;
-            background:linear-gradient(135deg,#0b1f2a 0%,#0e3b43 50%,#128c7e 100%);color:#fff;
+          #presentOverlay{position:fixed;inset:0;z-index:2000;display:none;
+            background:linear-gradient(135deg,#001a2e 0%,#05495a 45%,#0a8a8a 100%);color:#fff;
             font-family:'Noto Sans Telugu','Google Sans',sans-serif}
-          #presentOverlay.open{display:flex}
-          #presentTop{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;
-            font-size:14px;opacity:.85;min-height:52px}
-          #presentTop button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);
-            border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer}
-          #presentBody{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 5vw 16px;
-            overflow:hidden;min-height:0}
-          #presentText{width:100%;max-width:1100px;text-align:center;font-weight:700;
-            line-height:1.55;text-shadow:0 2px 8px rgba(0,0,0,.35);word-break:keep-all}
+          #presentOverlay.open{display:block}
+          #presentText{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+            padding:0 10vw;text-align:left;font-weight:700;line-height:1.55;
+            text-shadow:0 1px 4px rgba(0,0,0,.25);word-break:keep-all}
           #presentText div{margin:0}
-          #presentText .gap{height:.9em}
-          #presentFoot{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;
-            min-height:56px}
-          #presentFoot button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);
-            color:#fff;width:48px;height:40px;border-radius:8px;font-size:24px;cursor:pointer;
-            display:flex;align-items:center;justify-content:center}
-          #presentCount{font-size:14px;opacity:.85}
-          #presentBar{height:3px;background:rgba(255,255,255,.2)}
-          #presentBarFill{height:100%;background:#7dd3c7;width:0;transition:width .2s}
+          .presentBtn{position:absolute;width:40px;height:40px;display:flex;align-items:center;
+            justify-content:center;background:transparent;color:#fff;
+            border:1px solid rgba(255,255,255,.45);border-radius:8px;cursor:pointer;
+            padding:0;font-size:18px;line-height:1}
+          .presentBtn:hover{background:rgba(255,255,255,.1)}
+          #presentClose{top:16px;right:16px}
+          #presentNav{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+          #presentPrev,#presentNext{position:static}
         `;
         document.head.appendChild(style);
 
         overlay = document.createElement('div');
         overlay.id = 'presentOverlay';
         overlay.innerHTML = `
-          <div id="presentTop"><span id="presentTitle"></span>
-            <button id="presentClose" aria-label="Close">Exit ✕</button></div>
-          <div id="presentBody"><div id="presentText"></div></div>
-          <div id="presentBar"><div id="presentBarFill"></div></div>
-          <div id="presentFoot"><button id="presentPrev" aria-label="Previous">‹</button>
-            <span id="presentCount"></span>
-            <button id="presentNext" aria-label="Next">›</button></div>`;
+          <button id="presentClose" class="presentBtn" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <div id="presentText"></div>
+          <div id="presentNav">
+            <button id="presentPrev" class="presentBtn" aria-label="Previous">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <button id="presentNext" class="presentBtn" aria-label="Next">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+          </div>`;
         document.body.appendChild(overlay);
 
         document.getElementById('presentClose').onclick = close;
@@ -96,22 +96,21 @@
             if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
         }, { passive: true });
 
-        // Re-fit the text when the screen size or orientation changes
         window.addEventListener('resize', () => {
             if (overlay.classList.contains('open')) fit();
         });
         return overlay;
     }
 
-    // Shrinks the font until the slide fits inside the body area (no overflow, no clipping)
+    // Shrinks the font until the lines fit the screen (no overflow)
     function fit() {
-        const body = document.getElementById('presentBody');
         const text = document.getElementById('presentText');
-        let size = Math.min(window.innerHeight * 0.085, 64);   // start big
+        const maxW = window.innerWidth * 0.8;
+        const maxH = window.innerHeight * 0.7;
+        let size = Math.min(window.innerHeight * 0.075, 60);
         text.style.fontSize = size + 'px';
         let guard = 0;
-        while ((text.scrollHeight > body.clientHeight || text.scrollWidth > body.clientWidth) &&
-               size > 12 && guard++ < 60) {
+        while ((text.scrollWidth > maxW || text.offsetHeight > maxH) && size > 12 && guard++ < 80) {
             size -= 1;
             text.style.fontSize = size + 'px';
         }
@@ -121,8 +120,6 @@
         const text = document.getElementById('presentText');
         text.innerHTML = slides[pos].map(l => `<div>${esc(l)}</div>`).join('');
         fit();
-        document.getElementById('presentCount').textContent = `${pos + 1} / ${slides.length}`;
-        document.getElementById('presentBarFill').style.width = `${((pos + 1) / slides.length) * 100}%`;
     }
     function go(d) {
         pos = Math.min(slides.length - 1, Math.max(0, pos + d));
@@ -135,13 +132,12 @@
     }
 
     // Public entry point: opens the presentation for the song
-    window.startPresentation = function (song, title) {
+    window.startPresentation = function (song) {
         if (!song || !song.lyrics) return;
         build();
         slides = toSlides(song.lyrics);
         if (!slides.length) return;
         pos = 0;
-        document.getElementById('presentTitle').textContent = title || '';
         overlay.classList.add('open');
         document.body.style.overflow = 'hidden';
         show();
