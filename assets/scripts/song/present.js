@@ -4,20 +4,32 @@
     const SPLIT_OVER = 16;     // lines longer than this (in characters) are cut at a dash
     const MAX_CHARS = 28;   // a line longer than this is moved to the next line at a dash
 
-    // Keeps a line whole if it fits. If it is too long, breaks it once at the dash nearest the middle.
+    // A line longer than MAX_CHARS is split into two lines: at a dash if there is one,
+    // otherwise at a space, choosing the break nearest the middle. Pieces that are still
+    // too long are split again.
     function splitLine(line) {
         if (line.length <= MAX_CHARS) return [line];
-        const re = /[-–—]\s+/g;
         const mid = line.length / 2;
         let best = null, m;
-        while ((m = re.exec(line))) {
+
+        const dashRe = /[-–—]\s+/g;
+        while ((m = dashRe.exec(line))) {
             const cut = m.index + 1;   // keep the dash on the first part
-            if (!best || Math.abs(cut - mid) < Math.abs(best - mid)) best = cut;
+            if (best === null || Math.abs(cut - mid) < Math.abs(best - mid)) best = cut;
         }
-        if (best === null) return [line];
+
+        if (best === null) {
+            const spaceRe = /\s+/g;
+            while ((m = spaceRe.exec(line))) {
+                const cut = m.index;   // the space is dropped
+                if (best === null || Math.abs(cut - mid) < Math.abs(best - mid)) best = cut;
+            }
+        }
+
+        if (best === null) return [line];   // one long word, nothing to break at
         const first = line.slice(0, best).trim();
         const second = line.slice(best).trim();
-        return [first, second].filter(Boolean);
+        return [...splitLine(first), ...splitLine(second)].filter(Boolean);
     }
 
     const isRepeatTag = line => /^\(\s*[^\d\s()][^()]*\)$/.test(line);
