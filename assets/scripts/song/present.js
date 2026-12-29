@@ -43,17 +43,24 @@
         style.id = 'present-css';
         style.textContent = `
           #presentOverlay{position:fixed;inset:0;z-index:2000;display:none;
+            -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+            -webkit-tap-highlight-color:transparent;touch-action:manipulation;
             background:linear-gradient(135deg,#001a2e 0%,#05495a 45%,#0a8a8a 100%);color:#fff;
             font-family:'Noto Sans Telugu','Google Sans',sans-serif}
           #presentOverlay.open{display:block}
           #presentText{position:absolute;left:10vw;top:50%;transform:translateY(-50%);
-            width:max-content;max-width:80vw;text-align:left;font-weight:700;line-height:1.55;
+            width:max-content;max-width:80vw;text-align:left;font-weight:900;line-height:1.55;
+            -webkit-text-stroke:0.6px currentColor;
             text-shadow:0 1px 4px rgba(0,0,0,.25);white-space:normal}
           #presentText div{margin:0}
           .presentBtn{position:absolute;width:40px;height:40px;display:flex;align-items:center;
             justify-content:center;background:transparent;color:#fff;
             border:1px solid rgba(255,255,255,.45);border-radius:8px;cursor:pointer;padding:0}
           .presentBtn:hover{background:rgba(255,255,255,.1)}
+          .presentBtn{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+            -webkit-touch-callout:none;outline:none}
+          .presentBtn:focus{outline:none}
+          #presentText{-webkit-user-select:none;user-select:none}
           #presentClose{top:16px;right:16px}
           #presentNav{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
           #presentPrev,#presentNext{position:static}
