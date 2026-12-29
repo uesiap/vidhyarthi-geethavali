@@ -1,5 +1,6 @@
 (function () {
     const MAX_LINES = 4;   // lines per slide
+    const LINE_HEIGHT = 1.6;   // same spacing on every slide
 
     function toVerses(html) {
         const text = String(html || '')
@@ -32,7 +33,7 @@
 
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    let overlay = null, slides = [], pos = 0;
+    let overlay = null, slides = [], pos = 0, baseSize = 40;
 
     function build() {
         if (overlay) return overlay;
@@ -49,7 +50,7 @@
           #presentOverlay.open{display:block}
           #presentText{position:absolute;left:10vw;top:46%;transform:translateY(-50%);
             width:80vw;text-align:left;font-family:'Anek Latin','Anek Telugu','Noto Sans Telugu',sans-serif;
-            font-weight:500;line-height:1.45;
+            font-weight:500;line-height:${LINE_HEIGHT};
             text-shadow:0 1px 4px rgba(0,0,0,.25);white-space:normal;
             -webkit-user-select:none;user-select:none}
           #presentText div{margin:0;white-space:nowrap;width:max-content}
@@ -115,32 +116,36 @@
         }, { passive: true });
 
         window.addEventListener('resize', () => {
-            if (overlay.classList.contains('open')) fit();
+            if (overlay.classList.contains('open')) {
+                computeSize();
+                show();
+            }
         });
         return overlay;
     }
 
-    // Sizes the font so the widest line fits the width and the block fills about 70% of the height
-    function fit() {
+    // Measures one slide at 100px and returns the text width and block height at that size
+    function measure(lines) {
         const text = document.getElementById('presentText');
-        const lines = text.children.length || 1;
+        text.innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join('');
+        text.style.fontSize = '100px';
+        const w = Math.max(0, ...Array.from(text.children, d => d.scrollWidth));
+        const h = text.offsetHeight;
+        return { w, h };
+    }
+
+    // Finds ONE font size that fits every slide, so all slides look the same
+    function computeSize() {
         const maxW = window.innerWidth * 0.72;
         const maxH = window.innerHeight * 0.7;
-        const widest = () => Math.max(0, ...Array.from(text.children, d => d.scrollWidth));
-
-        // Start with the size that fills the height for this many lines
-        let size = Math.round(maxH / (lines * 1.45));
-        text.style.fontSize = size + 'px';
-        text.style.lineHeight = '1.45';
-        let guard = 0;
-        while (widest() > maxW && size > 14 && guard++ < 200) {
-            size -= 1;
-            text.style.fontSize = size + 'px';
-        }
-
-        // Fewer lines get more spacing so the block still spans the height
-        const lh = Math.min(3, Math.max(1.45, maxH / (lines * size)));
-        text.style.lineHeight = lh.toFixed(2);
+        let best = Infinity;
+        slides.forEach(lines => {
+            const { w, h } = measure(lines);
+            if (w > 0 && h > 0) {
+                best = Math.min(best, (maxW / w) * 100, (maxH / h) * 100);
+            }
+        });
+        baseSize = best === Infinity ? 40 : Math.max(14, Math.floor(best));
     }
 
     function buildNumbers() {
@@ -166,7 +171,8 @@
     function show() {
         const text = document.getElementById('presentText');
         text.innerHTML = slides[pos].map(l => `<div>${esc(l)}</div>`).join('');
-        fit();
+        text.style.fontSize = baseSize + 'px';
+        text.style.lineHeight = String(LINE_HEIGHT);
         markCurrent();
     }
     function go(d) {
@@ -191,7 +197,12 @@
         buildNumbers();
         overlay.classList.add('open');
         document.body.style.overflow = 'hidden';
-        show();
+        // Wait for the fonts so the measurements are accurate
+        const ready = document.fonts ? document.fonts.ready : Promise.resolve();
+        ready.then(() => {
+            computeSize();
+            show();
+        });
         if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
     };
 })();
