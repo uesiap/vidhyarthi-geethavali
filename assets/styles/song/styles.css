@@ -185,24 +185,13 @@ body { margin: 0; padding-top: 70px; }
 @media (max-width: 480px) {
   .remark-badge { margin: -16px 0 20px 0; font-size: 0.8rem; }
 }
-.lyrics-top { position: relative; }
-.tool-install,
-.tool-download {
-  position: absolute;
-  top: 70px;
-  transform: translateY(-50%);
-  margin: 0;
-  color: var(--primary-color);
-}
-.tool-install { right: 88px; }
-.tool-download { right: 44px; }
-.tool-install .material-symbols-outlined,
-.tool-download .material-symbols-outlined { font-size: 22px; }
+.lyrics-top { align-items: flex-start; }
+.lyrics-head { flex: 1; min-width: 0; }
+.lyrics-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-top: -10px; }
+.lyrics-actions .tool-btn { margin: 0; position: static; top: auto; transform: none; }
+.lyrics-actions .material-symbols-outlined { font-size: 22px; }
 .tool-install .icon-mobile { display: none; }
 @media (max-width: 768px) {
   .tool-install .icon-desktop { display: none; }
   .tool-install .icon-mobile { display: inline-block; }
 }
-
-.tool-present { position: absolute; top: 70px; transform: translateY(-50%); right: 0; margin: 0; color: var(--primary-color); }
-.tool-present .material-symbols-outlined { font-size: 22px; }
