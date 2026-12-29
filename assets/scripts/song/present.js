@@ -49,10 +49,10 @@
           #presentOverlay.open{display:block}
           #presentText{position:absolute;left:10vw;top:50%;transform:translateY(-50%);
             width:72vw;text-align:left;font-family:'Anek Latin','Anek Telugu','Noto Sans Telugu',sans-serif;
-            font-weight:900;line-height:1.45;-webkit-text-stroke:0.5px currentColor;
+            font-weight:700;line-height:1.45;
             text-shadow:0 1px 4px rgba(0,0,0,.25);white-space:normal;
             -webkit-user-select:none;user-select:none}
-          #presentText div{margin:0}
+          #presentText div{margin:0;white-space:nowrap}
           .presentBtn{position:absolute;min-width:40px;height:40px;padding:0 10px;display:flex;
             align-items:center;justify-content:center;background:transparent;color:#fff;
             border:1px solid rgba(255,255,255,.45);border-radius:8px;cursor:pointer;
@@ -122,14 +122,21 @@
 
     function fit() {
         const text = document.getElementById('presentText');
-        const maxH = window.innerHeight * 0.78;
-        let size = Math.round(Math.min(window.innerHeight * 0.068, window.innerWidth * 0.042));
-        text.style.fontSize = size + 'px';
+        const lines = text.children.length || 1;
+        const maxW = window.innerWidth * 0.72;
+        const maxH = window.innerHeight * 0.7;
+        // Start from the height that 4-line slides need, then shrink until the widest line fits
+        let size = Math.round(maxH / (lines * 1.45));
         let guard = 0;
-        while (text.offsetHeight > maxH && size > 14 && guard++ < 120) {
+        const widest = () => Math.max(0, ...Array.from(text.children, d => d.scrollWidth));
+        text.style.fontSize = size + 'px';
+        while (widest() > maxW && size > 14 && guard++ < 200) {
             size -= 1;
             text.style.fontSize = size + 'px';
         }
+        // Spread the lines so the block fills the height (fewer lines get more spacing)
+        const lh = Math.min(3, Math.max(1.45, maxH / (lines * size)));
+        text.style.lineHeight = lh.toFixed(2);
     }
 
     // Builds the row of slide number buttons (1 to last) and marks the current one
