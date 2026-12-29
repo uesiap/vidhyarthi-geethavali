@@ -2,21 +2,22 @@
     const MAX_LINES = 4;       // lines per slide
     const LINE_HEIGHT = 1.6;   // same spacing on every slide
     const SPLIT_OVER = 16;     // lines longer than this (in characters) are cut at a dash
+    const MAX_CHARS = 28;   // a line longer than this is moved to the next line at a dash
 
-    // Cuts a long line after each dash (-, –, —) so every line is short and the text can be bigger
+    // Keeps a line whole if it fits. If it is too long, breaks it once at the dash nearest the middle.
     function splitLine(line) {
-        if (line.length <= SPLIT_OVER) return [line];
-        const out = [];
+        if (line.length <= MAX_CHARS) return [line];
         const re = /[-–—]\s+/g;
-        let start = 0, m;
+        const mid = line.length / 2;
+        let best = null, m;
         while ((m = re.exec(line))) {
-            const piece = line.slice(start, m.index + 1).trim();
-            if (piece) out.push(piece);
-            start = re.lastIndex;
+            const cut = m.index + 1;   // keep the dash on the first part
+            if (!best || Math.abs(cut - mid) < Math.abs(best - mid)) best = cut;
         }
-        const tail = line.slice(start).trim();
-        if (tail) out.push(tail);
-        return out.length > 1 ? out : [line];
+        if (best === null) return [line];
+        const first = line.slice(0, best).trim();
+        const second = line.slice(best).trim();
+        return [first, second].filter(Boolean);
     }
 
     function toVerses(html) {
