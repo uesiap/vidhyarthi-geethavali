@@ -195,8 +195,8 @@ body { margin: 0; padding-top: 70px; }
   margin: 0;
   color: var(--primary-color);
 }
-.tool-present { right: 132px; }
-.tool-install { right: 88px; }
+.tool-present { right: 88px; }
+.tool-install { right: 132px; }
 .tool-download { right: 44px; }
 .tool-install .material-symbols-outlined,
 .tool-download .material-symbols-outlined,
