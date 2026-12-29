@@ -40,16 +40,16 @@
         const style = document.createElement('style');
         style.id = 'present-css';
         style.textContent = `
-          @import url('https://fonts.googleapis.com/css2?family=Anek+Latin:wght@700;900&family=Anek+Telugu:wght@700;900&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500&family=Anek+Telugu:wght@500&display=swap');
           #presentOverlay{position:fixed;inset:0;z-index:2000;display:none;
             -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
             -webkit-tap-highlight-color:transparent;touch-action:manipulation;
             background:linear-gradient(135deg,#001a2e 0%,#05495a 45%,#0a8a8a 100%);color:#fff;
-            font-family:'Noto Sans Telugu','Google Sans',sans-serif}
+            font-family:'Anek Latin','Anek Telugu','Noto Sans Telugu',sans-serif}
           #presentOverlay.open{display:block}
-          #presentText{position:absolute;left:10vw;top:50%;transform:translateY(-50%);
-            width:72vw;text-align:left;font-family:'Anek Latin','Anek Telugu','Noto Sans Telugu',sans-serif;
-            font-weight:700;line-height:1.45;
+          #presentText{position:absolute;left:10vw;top:46%;transform:translateY(-50%);
+            width:80vw;text-align:left;font-family:'Anek Latin','Anek Telugu','Noto Sans Telugu',sans-serif;
+            font-weight:500;line-height:1.45;
             text-shadow:0 1px 4px rgba(0,0,0,.25);white-space:normal;
             -webkit-user-select:none;user-select:none}
           #presentText div{margin:0;white-space:nowrap}
@@ -57,7 +57,7 @@
             align-items:center;justify-content:center;background:transparent;color:#fff;
             border:1px solid rgba(255,255,255,.45);border-radius:8px;cursor:pointer;
             -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
-            -webkit-touch-callout:none;outline:none;font-size:14px;font-family:inherit; opacity: 40%;}
+            -webkit-touch-callout:none;outline:none;font-size:14px;font-family:inherit;opacity:40%}
           .presentBtn:hover{background:rgba(255,255,255,.1)}
           .presentBtn:focus{outline:none}
           .presentBtn.current{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.8)}
@@ -120,26 +120,29 @@
         return overlay;
     }
 
+    // Sizes the font so the widest line fits the width and the block fills about 70% of the height
     function fit() {
         const text = document.getElementById('presentText');
         const lines = text.children.length || 1;
         const maxW = window.innerWidth * 0.72;
         const maxH = window.innerHeight * 0.7;
-        // Start from the height that 4-line slides need, then shrink until the widest line fits
-        let size = Math.round(maxH / (lines * 1.45));
-        let guard = 0;
         const widest = () => Math.max(0, ...Array.from(text.children, d => d.scrollWidth));
+
+        // Start with the size that fills the height for this many lines
+        let size = Math.round(maxH / (lines * 1.45));
         text.style.fontSize = size + 'px';
+        text.style.lineHeight = '1.45';
+        let guard = 0;
         while (widest() > maxW && size > 14 && guard++ < 200) {
             size -= 1;
             text.style.fontSize = size + 'px';
         }
-        // Spread the lines so the block fills the height (fewer lines get more spacing)
+
+        // Fewer lines get more spacing so the block still spans the height
         const lh = Math.min(3, Math.max(1.45, maxH / (lines * size)));
         text.style.lineHeight = lh.toFixed(2);
     }
 
-    // Builds the row of slide number buttons (1 to last) and marks the current one
     function buildNumbers() {
         const row = document.getElementById('presentNums');
         row.innerHTML = slides.map((_, i) =>
