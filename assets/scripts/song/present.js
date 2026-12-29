@@ -1,8 +1,8 @@
 (function () {
     const MAX_LINES = 4;       // lines per slide
     const LINE_HEIGHT = 1.6;   // same spacing on every slide
-    const SPLIT_OVER = 16;     // lines longer than this (in characters) are cut at a dash
-    const MAX_CHARS = 28;   // a line longer than this is moved to the next line at a dash
+    const MAX_CHARS = 28;      // a line longer than this is broken at a dash, or a space if there is no dash
+    const STEP = 2;            // px per tap on + or -
 
     // A line longer than MAX_CHARS is split into two lines: at a dash if there is one,
     // otherwise at a space, choosing the break nearest the middle. Pieces that are still
@@ -32,6 +32,8 @@
         return [...splitLine(first), ...splitLine(second)].filter(Boolean);
     }
 
+    // A line wrapped in ( ) with text inside, such as (గతకాలమంత), is a repeat tag and is skipped.
+    // Numbers like (2) are kept because they belong to the line above.
     const isRepeatTag = line => /^\(\s*[^\d\s()][^()]*\)$/.test(line);
 
     function toVerses(html) {
@@ -66,7 +68,6 @@
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
     let overlay = null, slides = [], pos = 0, baseSize = 40, sizeAdj = 0;
-    const STEP = 2;   // px per tap on + or -
 
     function build() {
         if (overlay) return overlay;
@@ -100,6 +101,7 @@
             -webkit-user-select:none;user-select:none}
           #presentSize{position:absolute;right:16px;bottom:64px;display:flex;gap:8px}
           #presentSize .presentBtn{position:static;min-width:40px;height:36px;font-size:18px}
+          #presentNav{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:12px;
             max-width:calc(100vw - 32px)}
           #presentNums{display:flex;gap:6px;overflow-x:auto;max-width:50vw;scrollbar-width:none}
           #presentNums::-webkit-scrollbar{display:none}
@@ -133,6 +135,7 @@
 
         document.getElementById('presentClose').onclick = close;
         document.getElementById('presentPrev').onclick = () => go(-1);
+        document.getElementById('presentNext').onclick = () => go(1);
         document.getElementById('presentBigger').onclick = () => resize(STEP);
         document.getElementById('presentSmaller').onclick = () => resize(-STEP);
 
@@ -222,6 +225,7 @@
         pos = Math.min(slides.length - 1, Math.max(0, n));
         show();
     }
+    // Changes the font size for the whole presentation, in small steps
     function resize(delta) {
         const next = Math.max(-baseSize + 14, Math.min(40, sizeAdj + delta));
         sizeAdj = next;
@@ -239,6 +243,7 @@
         slides = toSlides(song.lyrics);
         if (!slides.length) return;
         pos = 0;
+        sizeAdj = 0;
         buildNumbers();
         overlay.classList.add('open');
         document.body.style.overflow = 'hidden';
