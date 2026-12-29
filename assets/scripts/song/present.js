@@ -40,7 +40,7 @@
         const style = document.createElement('style');
         style.id = 'present-css';
         style.textContent = `
-          @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@700;900&display=swap');
+          @import url('https://fonts.googleapis.com/css2?family=Anek+Latin:wght@700;900&family=Anek+Telugu:wght@700;900&display=swap');
           #presentOverlay{position:fixed;inset:0;z-index:2000;display:none;
             -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
             -webkit-tap-highlight-color:transparent;touch-action:manipulation;
@@ -48,8 +48,8 @@
             font-family:'Noto Sans Telugu','Google Sans',sans-serif}
           #presentOverlay.open{display:block}
           #presentText{position:absolute;left:10vw;top:50%;transform:translateY(-50%);
-            width:max-content;max-width:80vw;text-align:left;font-weight:900;line-height:1.55;
-            -webkit-text-stroke:0.6px currentColor;
+            width:72vw;text-align:left;font-family:'Anek Latin','Anek Telugu','Noto Sans Telugu',sans-serif;
+            font-weight:900;line-height:1.45;-webkit-text-stroke:0.5px currentColor;
             text-shadow:0 1px 4px rgba(0,0,0,.25);white-space:normal;
             -webkit-user-select:none;user-select:none}
           #presentText div{margin:0}
@@ -122,12 +122,11 @@
 
     function fit() {
         const text = document.getElementById('presentText');
-        const maxW = window.innerWidth * 0.8;
-        const maxH = window.innerHeight * 0.8;
-        let size = Math.round(window.innerHeight * 0.09);
+        const maxH = window.innerHeight * 0.78;
+        let size = Math.round(Math.min(window.innerHeight * 0.068, window.innerWidth * 0.042));
         text.style.fontSize = size + 'px';
         let guard = 0;
-        while ((text.offsetWidth > maxW || text.offsetHeight > maxH) && size > 14 && guard++ < 120) {
+        while (text.offsetHeight > maxH && size > 14 && guard++ < 120) {
             size -= 1;
             text.style.fontSize = size + 'px';
         }
